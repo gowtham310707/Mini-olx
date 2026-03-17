@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.title }} — Mini OLX{% endblock %}
+{% block content %}
+<div class="container product-detail-page">
+  <div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a> › <a href="{{ url_for('home', cat=product.category_id) }}">{{ product.category.name if product.category else 'All' }}</a> › {{ product.title }}</div>
+
+  <div class="detail-grid">
+    <div class="detail-left">
+      <div class="detail-img-box">
+        {% if product.image %}
+          <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.title }}">
+        {% else %}
+          <div class="no-img-large">📦</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="detail-right">
+      <div class="detail-badges">
+        <span class="condition-badge {{ product.condition }}">{{ product.condition|capitalize }}</span>
+        {% if product.category %}<span class="cat-badge">{{ product.category.icon }} {{ product.category.name }}</span>{% endif %}
+      </div>
+      <h1 class="detail-title">{{ product.title }}</h1>
+      <div class="detail-price">₹{{ '{:,.0f}'.format(product.price) }}</div>
+      {% if product.location %}
+      <div class="detail-location">📍 {{ product.location }}</div>
+      {% endif %}
+      <div class="detail-date">🕒 Posted on {{ product.created_at[:10] }}</div>
+
+      <div class="seller-box">
+        <div class="seller-avatar">{{ product["seller_name"][0]|upper }}</div>
+        <div>
+          <div class="seller-name">{{ product["seller_name"] }}</div>
+          <div class="seller-label">Seller</div>
+        </div>
+      </div>
+
+      {% if current_user and current_user['id'] != product['user_id'] %}
+      <a href="{{ url_for('chat', product_id=product['id'], seller_id=product['seller_id']) }}" class="btn-primary full-width chat-btn">
+        💬 Chat with Seller
+      </a>
+      {% elif not current_user %}
+      <a href="{{ url_for('login') }}" class="btn-primary full-width chat-btn">Login to Chat</a>
+      {% else %}
+      <div class="own-ad-note">📋 This is your listing</div>
+      <form method="post" action="{{ url_for('delete_product', pid=product['id']) }}" onsubmit="return confirm('Remove this ad?')">
+        <button type="submit" class="btn-danger full-width">🗑 Remove Ad</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="detail-description">
+    <h2>Description</h2>
+    <p>{{ product.description }}</p>
+  </div>
+
+  {% if related %}
+  <div class="related-section">
+    <h2>Similar Listings</h2>
+    <div class="products-grid">
+      {% for p in related %}
+      <a href="{{ url_for('product_detail', pid=p['id']) }}" class="product-card">
+        <div class="product-img">
+          {% if p.image %}<img src="{{ url_for('static', filename='uploads/' + p.image) }}" alt="{{ p.title }}">
+          {% else %}<div class="no-img">📦</div>{% endif %}
+        </div>
+        <div class="product-info">
+          <h3>{{ p.title }}</h3>
+          <div class="product-price">₹{{ '{:,.0f}'.format(p.price) }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Chat — Mini OLX{% endblock %}
+{% block content %}
+<div class="container chat-page">
+  <div class="chat-product-bar">
+    <a href="{{ url_for('product_detail', pid=product['id']) }}" class="chat-product-link">
+      {% if product.image %}<img src="{{ url_for('static', filename='uploads/' + product.image) }}" class="chat-product-img">{% else %}<span class="chat-product-emoji">📦</span>{% endif %}
+      <div>
+        <div class="chat-product-title">{{ product.title }}</div>
+        <div class="chat-product-price">₹{{ '{:,.0f}'.format(product.price) }}</div>
+      </div>
+    </a>
+    <div class="chat-with">Chatting with <strong>{{ seller.name }}</strong></div>
+  </div>
+
+  <div class="chat-box" id="chatBox">
+    {% for m in messages %}
+    <div class="message {% if m.sender_id == current_user.id %}sent{% else %}recv{% endif %}">
+      <div class="message-bubble">{{ m.content }}</div>
+      <div class="message-time">{{ m.created_at.strftime('%H:%M') }}</div>
+    </div>
+    {% endfor %}
+    {% if not messages %}
+    <div class="chat-empty">👋 Start the conversation about this item!</div>
+    {% endif %}
+  </div>
+
+  <div class="chat-input-bar">
+    <input type="text" id="msgInput" placeholder="Type a message..." autocomplete="off" onkeydown="if(event.key==='Enter') sendMsg()">
+    <button onclick="sendMsg()" class="btn-primary">Send</button>
+  </div>
+</div>
+
+<script>
+const PRODUCT_ID = {{ product.id }};
+const RECEIVER_ID = {{ seller.id }};
+let lastId = {{ messages[-1].id if messages else 0 }};
+
+function sendMsg() {
+  const input = document.getElementById('msgInput');
+  const content = input.value.trim();
+  if (!content) return;
+  input.value = '';
+  fetch('/chat/send', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({content, receiver_id: RECEIVER_ID, product_id: PRODUCT_ID})
+  }).then(r => r.json()).then(m => {
+    appendMessage(m.content, m.time, 'sent');
+    lastId = m.id;
+  });
+}
+
+function appendMessage(content, time, type) {
+  const box = document.getElementById('chatBox');
+  const el = document.createElement('div');
+  el.className = 'message ' + type;
+  el.innerHTML = `<div class="message-bubble">${content}</div><div class="message-time">${time}</div>`;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+function pollMessages() {
+  fetch(`/chat/messages/${PRODUCT_ID}/${RECEIVER_ID}?after=${lastId}`)
+    .then(r => r.json()).then(msgs => {
+      msgs.forEach(m => {
+        if (m.sender_id !== {{ current_user.id }}) {
+          appendMessage(m.content, m.time, 'recv');
+          lastId = m.id;
+        }
+      });
+    });
+}
+setInterval(pollMessages, 3000);
+window.onload = () => { const b = document.getElementById('chatBox'); b.scrollTop = b.scrollHeight; };
+</script>
+{% endblock %}

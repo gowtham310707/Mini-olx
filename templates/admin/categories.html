@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Admin Categories — Mini OLX{% endblock %}
+{% block content %}
+<div class="container admin-page">
+  <h2 class="page-title">⚙️ Manage Categories</h2>
+  <div class="admin-nav">
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-tab">Dashboard</a>
+    <a href="{{ url_for('admin_users') }}" class="admin-tab">Users</a>
+    <a href="{{ url_for('admin_products') }}" class="admin-tab">Products</a>
+    <a href="{{ url_for('admin_categories') }}" class="admin-tab active">Categories</a>
+  </div>
+  <div class="two-col-layout">
+    <div>
+      <h3>Add Category</h3>
+      <form method="post" class="inline-form">
+        <input type="text" name="icon" placeholder="Icon (emoji)" style="width:80px" value="📦">
+        <input type="text" name="name" placeholder="Category name" required>
+        <button type="submit" class="btn-primary">Add</button>
+      </form>
+    </div>
+    <div>
+      <h3>Existing Categories</h3>
+      <table class="data-table">
+        <thead><tr><th>Icon</th><th>Name</th><th>Listings</th></tr></thead>
+        <tbody>
+        {% for c in categories %}
+        <tr>
+          <td style="font-size:1.4rem">{{ c['icon'] }}</td>
+          <td>{{ c['name'] }}</td>
+          <td>{{ c.products|length }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

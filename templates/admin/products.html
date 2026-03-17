@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Admin Products — Mini OLX{% endblock %}
+{% block content %}
+<div class="container admin-page">
+  <h2 class="page-title">⚙️ Manage Products</h2>
+  <div class="admin-nav">
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-tab">Dashboard</a>
+    <a href="{{ url_for('admin_users') }}" class="admin-tab">Users</a>
+    <a href="{{ url_for('admin_products') }}" class="admin-tab active">Products</a>
+    <a href="{{ url_for('admin_categories') }}" class="admin-tab">Categories</a>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>#</th><th>Title</th><th>Price</th><th>Seller</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for p in products %}
+    <tr>
+      <td>{{ p['id'] }}</td>
+      <td><a href="{{ url_for('product_detail', pid=p['id']) }}">{{ p['title'][:40] }}</a></td>
+      <td>₹{{ '{:,.0f}'.format(p['price']) }}</td>
+      <td>{{ p['seller_name'] }}</td>
+      <td>{{ p['cat_name'] if p.category else '—' }}</td>
+      <td><span class="status-badge {{ 'active' if p['is_active'] else 'inactive' }}" id="pstatus-{{ p['id'] }}">{{ 'Active' if p['is_active'] else 'Hidden' }}</span></td>
+      <td><button class="btn-sm" onclick="toggleProduct({{ p['id'] }})">Toggle</button></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>
+function toggleProduct(id) {
+  fetch(`/admin/products/${id}/toggle`, {method:'POST'})
+    .then(r=>r.json()).then(d=>{
+      const s = document.getElementById('pstatus-'+id);
+      s.textContent = d.active ? 'Active' : 'Hidden';
+      s.className = 'status-badge ' + (d.active ? 'active' : 'inactive');
+    });
+}
+</script>
+{% endblock %}

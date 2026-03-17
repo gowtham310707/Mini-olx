@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Mini OLX — Buy & Sell Used Items{% endblock %}
+{% block content %}
+
+{% if not q and not cat %}
+<section class="hero">
+  <div class="hero-content">
+    <h1>Buy & Sell Anything,<br><span>Locally & Easily</span></h1>
+    <p>Post free ads, find great deals near you</p>
+    <form action="{{ url_for('home') }}" method="get" class="hero-search">
+      <input type="text" name="q" placeholder="What are you looking for?" />
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</section>
+
+<section class="categories-bar">
+  <div class="container">
+    <a href="{{ url_for('home') }}" class="cat-chip {% if not cat %}active{% endif %}">All</a>
+    {% for c in categories %}
+    <a href="{{ url_for('home', cat=c.id) }}" class="cat-chip {% if cat == c.id|string %}active{% endif %}">{{ c.icon }} {{ c.name }}</a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="container filters-section">
+  <form class="filters" method="get" action="{{ url_for('home') }}">
+    <input type="hidden" name="q" value="{{ q }}">
+    <div class="filter-group">
+      <label>Category</label>
+      <select name="cat">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if cat == c.id|string %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Location</label>
+      <input type="text" name="location" placeholder="City..." value="{{ location }}">
+    </div>
+    <div class="filter-group">
+      <label>Min Price (₹)</label>
+      <input type="number" name="min_price" placeholder="0" value="{{ min_price }}">
+    </div>
+    <div class="filter-group">
+      <label>Max Price (₹)</label>
+      <input type="number" name="max_price" placeholder="Any" value="{{ max_price }}">
+    </div>
+    <div class="filter-group">
+      <label>Condition</label>
+      <select name="condition">
+        <option value="">Any</option>
+        <option value="new" {% if condition=='new' %}selected{% endif %}>New</option>
+        <option value="used" {% if condition=='used' %}selected{% endif %}>Used</option>
+        <option value="refurbished" {% if condition=='refurbished' %}selected{% endif %}>Refurbished</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-primary">Apply Filters</button>
+    <a href="{{ url_for('home') }}" class="btn-secondary">Clear</a>
+  </form>
+</section>
+
+<section class="container">
+  {% if q or cat or location or min_price or max_price or condition %}
+    <h2 class="section-title">{{ products|length }} result(s) found</h2>
+  {% else %}
+    <h2 class="section-title">Latest Listings</h2>
+  {% endif %}
+
+  {% if products %}
+  <div class="products-grid">
+    {% for p in products %}
+    <a href="{{ url_for('product_detail', pid=p['id']) }}" class="product-card">
+      <div class="product-img">
+        {% if p.image %}
+          <img src="{{ url_for('static', filename='uploads/' + p.image) }}" alt="{{ p.title }}">
+        {% else %}
+          <div class="no-img">📦</div>
+        {% endif %}
+        <span class="condition-badge {{ p.condition }}">{{ p.condition|capitalize }}</span>
+      </div>
+      <div class="product-info">
+        <h3>{{ p.title }}</h3>
+        <div class="product-price">₹{{ '{:,.0f}'.format(p.price) }}</div>
+        <div class="product-meta">
+          {% if p.location %}<span>📍 {{ p.location }}</span>{% endif %}
+          <span>🕒 {{ p.created_at[8:10] }} {{ p.created_at[5:7] }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h3>No listings found</h3>
+    <p>Try different filters or <a href="{{ url_for('post_product') }}">post an ad</a></p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

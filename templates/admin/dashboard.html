@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — Mini OLX{% endblock %}
+{% block content %}
+<div class="container admin-page">
+  <h2 class="page-title">⚙️ Admin Dashboard</h2>
+  <div class="admin-nav">
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-tab active">Dashboard</a>
+    <a href="{{ url_for('admin_users') }}" class="admin-tab">Users</a>
+    <a href="{{ url_for('admin_products') }}" class="admin-tab">Products</a>
+    <a href="{{ url_for('admin_categories') }}" class="admin-tab">Categories</a>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card blue"><div class="stat-num">{{ total_users }}</div><div class="stat-label">👥 Total Users</div></div>
+    <div class="stat-card green"><div class="stat-num">{{ active_products }}</div><div class="stat-label">✅ Active Listings</div></div>
+    <div class="stat-card orange"><div class="stat-num">{{ total_products }}</div><div class="stat-label">📦 Total Listings</div></div>
+    <div class="stat-card purple"><div class="stat-num">{{ total_messages }}</div><div class="stat-label">💬 Messages Sent</div></div>
+  </div>
+
+  <div class="admin-two-col">
+    <div>
+      <h3>Recent Listings</h3>
+      <table class="data-table">
+        <thead><tr><th>Title</th><th>Price</th><th>Seller</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for p in recent_products %}
+        <tr>
+          <td><a href="{{ url_for('product_detail', pid=p['id']) }}">{{ p['title'][:40] }}</a></td>
+          <td>₹{{ '{:,.0f}'.format(p['price']) }}</td>
+          <td>{{ p['seller_name'] }}</td>
+          <td><span class="status-badge {{ 'active' if p['is_active'] else 'inactive' }}">{{ 'Active' if p['is_active'] else 'Off' }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Recent Users</h3>
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead>
+        <tbody>
+        {% for u in recent_users %}
+        <tr>
+          <td>{{ u['name'] }}{% if u['is_admin'] %} 👑{% endif %}</td>
+          <td>{{ u['email'] }}</td>
+          <td>{{ u['created_at'][:10] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

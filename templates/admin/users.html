@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Admin Users — Mini OLX{% endblock %}
+{% block content %}
+<div class="container admin-page">
+  <h2 class="page-title">⚙️ Manage Users</h2>
+  <div class="admin-nav">
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-tab">Dashboard</a>
+    <a href="{{ url_for('admin_users') }}" class="admin-tab active">Users</a>
+    <a href="{{ url_for('admin_products') }}" class="admin-tab">Products</a>
+    <a href="{{ url_for('admin_categories') }}" class="admin-tab">Categories</a>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr id="user-{{ u['id'] }}">
+      <td>{{ u['id'] }}</td>
+      <td>{{ u['name'] }}</td>
+      <td>{{ u['email'] }}</td>
+      <td>{{ u['phone'] or '—' }}</td>
+      <td>{{ '👑 Admin' if u['is_admin'] else 'User' }}</td>
+      <td>{{ u['created_at'][:10] }}</td>
+      <td><span class="status-badge {{ 'active' if u['is_active'] else 'inactive' }}" id="status-{{ u['id'] }}">{{ 'Active' if u['is_active'] else 'Banned' }}</span></td>
+      <td>
+        {% if not u['is_admin'] %}
+        <button class="btn-sm" onclick="toggleUser({{ u['id'] }})">Toggle</button>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>
+function toggleUser(id) {
+  fetch(`/admin/users/${id}/toggle`, {method:'POST'})
+    .then(r=>r.json()).then(d=>{
+      const s = document.getElementById('status-'+id);
+      s.textContent = d.active ? 'Active' : 'Banned';
+      s.className = 'status-badge ' + (d.active ? 'active' : 'inactive');
+    });
+}
+</script>
+{% endblock %}

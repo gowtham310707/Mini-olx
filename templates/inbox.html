@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Inbox — Mini OLX{% endblock %}
+{% block content %}
+<div class="container">
+  <h2 class="page-title">💬 Inbox</h2>
+  {% if chats %}
+  <div class="inbox-list">
+    {% for c in chats %}
+    <a href="{{ url_for('chat', product_id=c.product['id'], seller_id=c.other['id']) }}" class="inbox-item">
+      <div class="inbox-avatar">{{ c.other['name'][0]|upper }}</div>
+      <div class="inbox-content">
+        <div class="inbox-top">
+          <span class="inbox-name">{{ c.other['name'] }}</span>
+          <span class="inbox-time">{{ c.last['created_at'][:10] }} {{ c.last['created_at'][11:16] }}</span>
+        </div>
+        <div class="inbox-product">Re: {{ c.product['title'] }}</div>
+        <div class="inbox-preview">{{ c.last['content'][:60] }}{% if c.last['content']|length > 60 %}...{% endif %}</div>
+      </div>
+      {% if c.unread > 0 %}
+      <div class="inbox-unread">{{ c.unread }}</div>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">💬</div>
+    <h3>No messages yet</h3>
+    <p>When you chat with sellers, messages will appear here.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
